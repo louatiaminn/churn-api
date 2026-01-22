@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChurnGuard AI - Customer Retention Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .metric-card { transition: all 0.3s ease; }
+        .metric-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .risk-high { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .risk-medium { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .risk-low { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .sidebar { background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%); }
+        .tab-active { background: rgba(255,255,255,0.2); border-left: 4px solid #fff; }
+        .counter { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="sidebar w-64 text-white p-6 flex flex-col">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold mb-1">ChurnGuard AI</h1>
+                <p class="text-blue-200 text-sm">Customer Intelligence Platform</p>
+            </div>
+            <nav class="flex-1 space-y-2">
+                <button onclick="showSection('overview')" class="tab-btn tab-active w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="showSection('predict')" class="tab-btn w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>Prediction</span>
+                </button>
+                <button onclick="showSection('batch')" class="tab-btn w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <span>Batch Process</span>
+                </button>
+                <button onclick="showSection('analytics')" class="tab-btn w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span>Analytics</span>
+                </button>
+                <button onclick="showSection('customers')" class="tab-btn w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <span>Customers</span>
+                </button>
+            </nav>
+            <div class="pt-6 border-t border-blue-600">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold">MA</div>
+                    <div>
+                        <p class="font-medium">M. A. Louati</p>
+                        <p class="text-xs text-blue-200">Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-auto">
+            <header class="bg-white shadow-sm p-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="page-title">Dashboard Overview</h2>
+                    <p class="text-gray-500 text-sm mt-1">Real-time customer churn intelligence</p>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <button onclick="refreshData()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Refresh
+                    </button>
+                </div>
+            </header>
+
+            <div class="p-6">
+                <section id="overview-section" class="section-content fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="metric-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Total Predictions</p>
+                                    <h3 class="text-3xl font-bold text-gray-800 counter" id="total-predictions">0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-green-600 font-medium">↑ 12.5%</span>
+                                <span class="text-gray-500">vs last week</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">High Risk</p>
+                                    <h3 class="text-3xl font-bold text-red-600 counter" id="high-risk-count">0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-red-600 font-medium">Critical</span>
+                                <span class="text-gray-500">Needs attention</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Avg Churn Risk</p>
+                                    <h3 class="text-3xl font-bold text-gray-800 counter" id="avg-risk">0%</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-green-600 font-medium">↓ 3.2%</span>
+                                <span class="text-gray-500">Improving</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Revenue at Risk</p>
+                                    <h3 class="text-3xl font-bold text-gray-800 counter" id="revenue-risk">$0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-purple-600 font-medium">Monthly</span>
+                                <span class="text-gray-500">Projected loss</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Risk Distribution</h3>
+                            <canvas id="riskChart"></canvas>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Churn Trend (Last 30 Days)</h3>
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Recent High-Risk Customers</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Customer ID</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Risk</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Probability</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Time</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-predictions"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="predict-section" class="section-content hidden">
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Customer Information</h3>
+                            <form id="predict-form" class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                                        <select name="gender" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+                                            <option value="0">Female</option>
+                                            <option value="1">Male</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Senior Citizen</label>
+                                        <select name="SeniorCitizen" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Partner</label>
+                                        <select name="Partner" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Dependents</label>
+                                        <select name="Dependents" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Tenure (months)</label>
+                                        <input type="number" name="tenure" value="12" min="0" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone Service</label>
+                                        <select name="PhoneService" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Multiple Lines</label>
+                                        <select name="MultipleLines" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No phone</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Internet Service</label>
+                                        <select name="InternetService" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">DSL</option>
+                                            <option value="2">Fiber optic</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Online Security</label>
+                                        <select name="OnlineSecurity" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Online Backup</label>
+                                        <select name="OnlineBackup" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Device Protection</label>
+                                        <select name="DeviceProtection" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Tech Support</label>
+                                        <select name="TechSupport" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Streaming TV</label>
+                                        <select name="StreamingTV" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Streaming Movies</label>
+                                        <select name="StreamingMovies" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No internet</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Contract</label>
+                                        <select name="Contract" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">Month-to-month</option>
+                                            <option value="1">One year</option>
+                                            <option value="2">Two year</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Paperless Billing</label>
+                                        <select name="PaperlessBilling" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                                        <select name="PaymentMethod" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            <option value="0">Electronic check</option>
+                                            <option value="1">Mailed check</option>
+                                            <option value="2">Bank transfer</option>
+                                            <option value="3">Credit card</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Charges ($)</label>
+                                        <input type="number" name="MonthlyCharges" value="70.5" step="0.01" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Total Charges ($)</label>
+                                        <input type="number" name="TotalCharges" value="840" step="0.01" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition">
+                                    Predict Churn Risk
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Prediction Results</h3>
+                            <div id="results" class="hidden">
+                                <div class="mb-6 p-6 rounded-xl" id="risk-banner">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div>
+                                            <h4 class="text-sm font-medium text-white opacity-80 mb-1">Risk Level</h4>
+                                            <h3 class="text-4xl font-bold text-white" id="risk-level">HIGH</h3>
+                                        </div>
+                                        <div class="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                            <span class="text-3xl font-bold text-white counter" id="churn-prob">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-white text-sm">
+                                        <span>Confidence:</span>
+                                        <span class="font-bold" id="confidence">0%</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-6">
+                                    <h4 class="font-bold text-gray-800 mb-3">Risk Visualization</h4>
+                                    <canvas id="resultGauge"></canvas>
+                                </div>
+
+                                <div class="mb-6">
+                                    <h4 class="font-bold text-gray-800 mb-3">Recommended Actions</h4>
+                                    <div id="recommendations" class="space-y-2"></div>
+                                </div>
+
+                                <button onclick="getExplanation()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                                    Get Detailed Explanation
+                                </button>
+
+                                <div id="explanation" class="mt-6 hidden">
+                                    <h4 class="font-bold text-gray-800 mb-3">Feature Impact Analysis</h4>
+                                    <div id="factors" class="space-y-2"></div>
+                                </div>
+                            </div>
+                            <div id="no-results" class="text-center py-20">
+                                <svg class="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                <p class="text-gray-500">Enter customer information and click predict</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="batch-section" class="section-content hidden">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="bg-white rounded-xl shadow-lg p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6">Batch Prediction</h3>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
+                                <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                <input type="file" id="batch-file" accept=".csv" class="hidden">
+                                <button onclick="document.getElementById('batch-file').click()" class="mb-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">
+                                    Choose CSV File
+                                </button>
+                                <p class="text-gray-500 text-sm">or drag and drop</p>
+                            </div>
+                            <div id="file-info" class="mt-4 hidden"></div>
+                            <button onclick="uploadBatch()" class="mt-6 w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700">
+                                Process Batch
+                            </button>
+                            <div id="batch-result" class="mt-6 hidden"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="analytics-section" class="section-content hidden">
+                    <div class="grid lg:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                        <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Performance Metrics</h3>
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="customers-section" class="section-content hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Customer Risk List</h3>
+                        <div class="mb-4 flex gap-4">
+                            <input type="text" placeholder="Search customers..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2">
+                            <select class="border border-gray-300 rounded-lg px-4 py-2">
+                                <option>All Risk Levels</option>
+                                <option>High Risk</option>
+                                <option>Medium Risk</option>
+                                <option>Low Risk</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">ID</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Risk</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Probability</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Tenure</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Revenue</th>
+                                        <th class="text-left py-3 px-4 text-gray-600 font-medium">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let lastPrediction = null;
+        let charts = {};
+
+        function showSection(section) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(section + '-section').classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+            event.target.closest('.tab-btn').classList.add('tab-active');
+            
+            const titles = {
+                overview: 'Dashboard Overview',
+                predict: 'Customer Prediction',
+                batch: 'Batch Processing',
+                analytics: 'Analytics & Insights',
+                customers: 'Customer Management'
+            };
+            document.getElementById('page-title').textContent = titles[section];
+
+            if (section === 'overview') loadOverview();
+            if (section === 'analytics') loadAnalytics();
+        }
+
+        async function loadOverview() {
+            try {
+                const response = await fetch('/analytics');
+                const data = await response.json();
+                
+                if (data.message) {
+                    document.getElementById('total-predictions').textContent = '0';
+                    document.getElementById('high-risk-count').textContent = '0';
+                    document.getElementById('avg-risk').textContent = '0%';
+                    document.getElementById('revenue-risk').textContent = '$0';
+                    return;
+                }
+                
+                animateCounter('total-predictions', data.summary.total);
+                animateCounter('high-risk-count', data.summary.high_risk);
+                document.getElementById('avg-risk').textContent = (data.statistics.mean_probability * 100).toFixed(1) + '%';
+                document.getElementById('revenue-risk').textContent = '$' + (data.summary.high_risk * 850).toLocaleString();
+
+                if (charts.risk) charts.risk.destroy();
+                const ctx1 = document.getElementById('riskChart');
+                charts.risk = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+                        datasets: [{
+                            data: [data.summary.low_risk, data.summary.medium_risk, data.summary.high_risk],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                if (charts.trend) charts.trend.destroy();
+                const ctx2 = document.getElementById('trendChart');
+                charts.trend = new Chart(ctx2, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Churn Rate',
+                            data: [27, 25, 23, 22],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, max: 100 }
+                        }
+                    }
+                });
+
+                const metricsResp = await fetch('/metrics');
+                const metrics = await metricsResp.json();
+                if (metrics.recent_predictions) {
+                    const tbody = document.getElementById('recent-predictions');
+                    tbody.innerHTML = metrics.recent_predictions.slice(0, 5).map((p, i) => `
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="py-3 px-4">#${1000 + i}</td>
+                            <td class="py-3 px-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                    p.risk_level === 'HIGH' ? 'bg-red-100 text-red-800' :
+                                    p.risk_level === 'MEDIUM' ? 'bg-yellow-100 text-yellow-800' :
+                                    'bg-green-100 text-green-800'
+                                }">${p.risk_level}</span>
+                            </td>
+                            <td class="py-3 px-4 font-semibold">${(p.churn_probability * 100).toFixed(1)}%</td>
+                            <td class="py-3 px-4 text-gray-600">${new Date(p.timestamp).toLocaleTimeString()}</td>
+                            <td class="py-3 px-4">
+                                <button class="text-blue-600 hover:underline text-sm">View</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        function animateCounter(id, target) {
+            const element = document.getElementById(id);
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 20);
+        }
+
+        document.getElementById('predict-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            for (let key in data) {
+                data[key] = key.includes('Charges') ? parseFloat(data[key]) : parseInt(data[key]);
+            }
+
+            try {
+                const response = await fetch('/predict-churn', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                lastPrediction = data;
+                displayResults(result);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        function displayResults(result) {
+            document.getElementById('no-results').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            
+            const riskBanner = document.getElementById('risk-banner');
+            riskBanner.className = 'mb-6 p-6 rounded-xl';
+            
+            if (result.risk_level === 'HIGH') {
+                riskBanner.classList.add('risk-high');
+            } else if (result.risk_level === 'MEDIUM') {
+                riskBanner.classList.add('risk-medium');
+            } else {
+                riskBanner.classList.add('risk-low');
+            }
+            
+            document.getElementById('risk-level').textContent = result.risk_level;
+            document.getElementById('churn-prob').textContent = (result.churn_probability * 100).toFixed(0) + '%';
+            document.getElementById('confidence').textContent = (result.confidence * 100).toFixed(1) + '%';
+            
+            const recDiv = document.getElementById('recommendations');
+            recDiv.innerHTML = result.recommendations.map(r => `
+                <div class="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-sm text-gray-700">${r}</span>
+                </div>
+            `).join('');
+
+            if (charts.gauge) charts.gauge.destroy();
+            const ctx = document.getElementById('resultGauge');
+            charts.gauge = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Will Churn', 'Will Stay'],
+                    datasets: [{
+                        data: [result.churn_probability * 100, (1 - result.churn_probability) * 100],
+                        backgroundColor: ['#ef4444', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    circumference: 180,
+                    rotation: 270,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        async function getExplanation() {
+            const response = await fetch('/explain', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(lastPrediction)
+            });
+            const result = await response.json();
+            
+            document.getElementById('explanation').classList.remove('hidden');
+            const factorsDiv = document.getElementById('factors');
+            factorsDiv.innerHTML = result.top_factors.map(f => `
+                <div class="p-4 rounded-lg ${f.impact > 0 ? 'bg-red-50 border border-red-200' : 'bg-green-50 border border-green-200'}">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-semibold text-gray-800">${f.feature}</span>
+                        <span class="text-sm ${f.impact > 0 ? 'text-red-600' : 'text-green-600'}">${f.impact > 0 ? '↑' : '↓'} ${Math.abs(f.impact).toFixed(3)}</span>
+                    </div>
+                    <div class="text-sm text-gray-600">Value: ${f.value} • ${f.impact_direction.replace('_', ' ')}</div>
+                </div>
+            `).join('');
+        }
+
+        async function uploadBatch() {
+            const fileInput = document.getElementById('batch-file');
+            if (!fileInput.files[0]) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            const response = await fetch('/predict-batch', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'predictions_' + new Date().getTime() + '.csv';
+            a.click();
+            
+            document.getElementById('batch-result').innerHTML = `
+                <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <p class="text-green-800 font-semibold">✓ Batch processed successfully!</p>
+                    <p class="text-green-600 text-sm mt-1">Download started automatically</p>
+                </div>
+            `;
+            document.getElementById('batch-result').classList.remove('hidden');
+        }
+
+        document.getElementById('batch-file').addEventListener('change', function(e) {
+            if (e.target.files[0]) {
+                document.getElementById('file-info').innerHTML = `
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="font-semibold text-blue-800">${e.target.files[0].name}</p>
+                        <p class="text-sm text-blue-600">${(e.target.files[0].size / 1024).toFixed(2)} KB</p>
+                    </div>
+                `;
+                document.getElementById('file-info').classList.remove('hidden');
+            }
+        });
+
+        async function loadAnalytics() {
+            const response = await fetch('/analytics');
+            const data = await response.json();
+            
+            if (data.message) return;
+
+            if (charts.pie) charts.pie.destroy();
+            const ctx1 = document.getElementById('pieChart');
+            charts.pie = new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: ['Low', 'Medium', 'High'],
+                    datasets: [{
+                        data: [data.summary.low_risk, data.summary.medium_risk, data.summary.high_risk],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                }
+            });
+
+            if (charts.bar) charts.bar.destroy();
+            const ctx2 = document.getElementById('barChart');
+            charts.bar = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+                    datasets: [{
+                        label: 'Customers',
+                        data: [data.summary.low_risk, data.summary.medium_risk, data.summary.high_risk],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                }
+            });
+        }
+
+        function refreshData() {
+            loadOverview();
+            alert('Data refreshed!');
+        }
+
+        loadOverview();
+    </script>
+</body>
+</html>
