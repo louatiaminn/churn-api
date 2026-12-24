@@ -1,5 +1,5 @@
-🎯 Customer Churn Prediction API
-Enterprise-grade machine learning API for predicting customer churn with explainability and interactive dashboard.
+# 🎯 Customer Churn Prediction API
+Machine learning API for predicting customer churn with explainability and interactive dashboard.
 Interactive Dashboard
 
 Real-time churn predictions
@@ -12,10 +12,10 @@ API Documentation
 Auto-generated Swagger UI at /docs
 Complete endpoint documentation
 
-🚀 Features
+## 🚀 Features
 Core ML Capabilities
 
-XGBoost Classifier with 80%+ accuracy
+XGBoost classifier, 79.4% accuracy in the reported evaluation
 SHAP Explainability - understand why customers churn
 Risk Stratification - LOW/MEDIUM/HIGH risk levels
 Confidence Scoring - prediction reliability
@@ -44,14 +44,14 @@ CORS middleware
 Prediction history tracking
 CSV export functionality
 
-📊 Model Performance
+## 📊 Model Performance
 
 Accuracy: 79.4%
 Features: 19 customer attributes
 Algorithm: XGBoost with StandardScaler preprocessing
 Explainability: SHAP TreeExplainer
 
-🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 Framework: FastAPI
 ML: XGBoost, scikit-learn, SHAP
@@ -59,9 +59,10 @@ Data: Pandas, NumPy
 Frontend: HTML/CSS/JavaScript, TailwindCSS, Chart.js
 Deployment: Docker, Uvicorn
 
-📦 Installation
+## 📦 Installation
 Local Setup
-bash# Clone repository
+```bash
+# Clone repository
 git clone https://github.com/louatiaminn/churn-api.git
 cd churn-api
 
@@ -77,16 +78,22 @@ python notebooks/train.py
 
 # Run API
 uvicorn src.main:app --reload
+```
+
 Docker Setup
-bash# Build image
+```bash
+# Build image
 docker build -t churn-api .
 
 # Run container
 docker run -p 8000:8000 churn-api
+```
+
 Access at http://localhost:8000
-📖 API Usage
+## 📖 API Usage
 Single Prediction
-pythonimport requests
+```python
+import requests
 
 data = {
     "gender": 0,
@@ -112,8 +119,11 @@ data = {
 
 response = requests.post("http://localhost:8000/predict-churn", json=data)
 print(response.json())
+```
+
 Response:
-json{
+```json
+{
   "churn_probability": 0.613,
   "will_churn": true,
   "risk_level": "MEDIUM",
@@ -125,15 +135,23 @@ json{
   ],
   "timestamp": "2026-01-21T14:30:00"
 }
+```
+
 Batch Prediction
-bashcurl -X POST "http://localhost:8000/predict-batch" \
+```bash
+curl -X POST "http://localhost:8000/predict-batch" \
   -F "file=@customers.csv" \
   -o predictions.csv
+```
+
 Explainability
-pythonresponse = requests.post("http://localhost:8000/explain", json=data)
+```python
+response = requests.post("http://localhost:8000/explain", json=data)
 print(response.json()["top_factors"])
-🧪 Testing
-bash# Run tests
+```
+## 🧪 Testing
+```bash
+# Run tests
 pytest tests/test_api.py -v
 
 # Expected output
@@ -145,7 +163,10 @@ test_metrics PASSED
 test_analytics PASSED
 test_invalid_input PASSED
 test_batch_prediction PASSED
-📁 Project Structure
+```
+
+## 📁 Project Structure
+```text
 churn-api/
 ├── data/
 │   └── telco.csv              # Dataset
@@ -164,24 +185,37 @@ churn-api/
 ├── Dockerfile
 ├── requirements.txt
 └── README.md
-🔧 Configuration
+```
+
+## 🔧 Configuration
 Environment Variables
-bashMODEL_PATH=models/model.pkl
+```bash
+MODEL_PATH=models/model.pkl
 SCALER_PATH=models/scaler.pkl
 LOG_LEVEL=INFO
-🚀 Deployment
+```
+
+## 🚀 Deployment
 Render
-bash# Connect GitHub repo to Render
+```bash
+# Connect GitHub repo to Render
 # Auto-deploys on push
+```
+
 Railway
-bashrailway init
+```bash
+railway init
 railway up
+```
+
 Heroku
-bashheroku create churn-api
+```bash
+heroku create churn-api
 git push heroku main
-📊 Feature Encoding
+```
+## 📊 Feature Encoding
 FeatureValuesDescriptiongender0-10=Female, 1=MaleContract0-20=Month-to-month, 1=One year, 2=Two yearInternetService0-20=No, 1=DSL, 2=Fiber opticPaymentMethod0-3Payment type
-🤝 Contributing
+## 🤝 Contributing
 
 Fork repository
 Create feature branch (git checkout -b feature/AmazingFeature)
@@ -189,16 +223,16 @@ Commit changes (git commit -m 'Add AmazingFeature')
 Push to branch (git push origin feature/AmazingFeature)
 Open Pull Request
 
-📝 License
-MIT License - see LICENSE file
-👨‍💻 Author
-Mohamed Amine Louati
+## 📝 License
+MIT License. A LICENSE file still needs to be added to this repository.
+## 👨‍💻 Author
+Mohamed Amine Loueti
 
 GitHub: @louatiaminn
-LinkedIn: Mohamed-Amine-Loueti
-Email: louati773@gmail.com
+LinkedIn: https://www.linkedin.com/in/mohamed-amine-loueti/
+Email: louetimohamedamine@gmail.com
 
-🙏 Acknowledgments
+## 🙏 Acknowledgments
 
 Dataset: IBM Telco Customer Churn
 Framework: FastAPI
@@ -206,4 +240,3 @@ ML Library: XGBoost
 Explainability: SHAP
 
 
-⭐ Star this repo if you find it useful!
